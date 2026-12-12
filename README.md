@@ -9,6 +9,10 @@ Forged Alliance Forever mod(s) by Wafèlmolt.
 
 Tasks (see `Taskfile.yml`): `task ci` = mod_info validation + load of every Lua file under Lua 5.0 (the game's version) + packaging.
 
+## Memory measurement tools
+- `tools/memory/fa-mem.sh` (Linux): once a minute, logs the game's RSS and 32-bit address space to `~/fa-mem.log`. The game is a 32-bit process, so crashes happen near ~3.8 GB of address space.
+- `tools/memory/memlog_regression.py`: linear and saturating (`a + b·ln x`) fits of one or more `fa-mem.log` files, with a Markdown table and an optional plot (needs matplotlib). Needs numpy. Axis = wall-clock minutes of the log, not game time.
+
 ## Archives
 CI (`.github/workflows/package.yml`) builds one zip per mod: `<Mod>_v<N>-SNAPSHOT.yyyymmdd+SHA` on branches and PRs, `<Mod>_v<N>` on a `v*` tag (GitHub Release). A version is not incremented until validated in game: a new SNAPSHOT of the same `vN` is produced instead.
 
