@@ -20,36 +20,22 @@ end
 local function CountReclaimables()
     local size = ScenarioInfo and ScenarioInfo.size
     if not size or not Rect or not GetReclaimablesInRect then
-        return -1, -1, ''
+        return -1, -1
     end
     local list = GetReclaimablesInRect(Rect(0, 0, size[1], size[2]))
     if not list then
-        return 0, 0, ''
+        return 0, 0
     end
     local props, wrecks = 0, 0
-    local byBp = {}
     for _, e in list do
         if not (IsUnit and IsUnit(e)) then
             props = props + 1
             if e.IsWreckage then
                 wrecks = wrecks + 1
             end
-            local bp = e.GetBlueprint and e:GetBlueprint()
-            local id = (bp and (bp.BlueprintId or bp.Name)) or '?'
-            byBp[id] = (byBp[id] or 0) + 1
         end
     end
-    -- Ventilation par blueprint (diagnostic des pics de props) : 8 plus gros.
-    local rows = {}
-    for id, n in byBp do
-        table.insert(rows, { id = id, n = n })
-    end
-    table.sort(rows, function(a, b) return a.n > b.n end)
-    local parts = {}
-    for i = 1, math.min(8, table.getn(rows)) do
-        table.insert(parts, rows[i].id .. ' ' .. rows[i].n)
-    end
-    return props, wrecks, table.concat(parts, ', ')
+    return props, wrecks
 end
 
 local function UnitsLine()
@@ -69,10 +55,9 @@ end
 
 function Snapshot()
     local total, mobile, detail = UnitsLine()
-    local props, wrecks, top = CountReclaimables()
+    local props, wrecks = CountReclaimables()
     LOG(string.format('[WAFL Perf] mémoire : Lua %.0f Mo, unités %d (mobiles %d), récupérables %d (épaves %d), tick %d',
         LuaHeapMB(), total, mobile, props, wrecks, GetGameTick()))
-    LOG('[WAFL Perf] récupérables par blueprint : ' .. top)
     LOG('[WAFL Perf] unités par armée (total/mobiles) : ' .. detail)
 end
 
